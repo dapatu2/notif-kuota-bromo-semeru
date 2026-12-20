@@ -1,6 +1,8 @@
-# TNBTS Restock Bot
+# Notifikasi Kuota Bromo, Semeru, dan Ranu Regulo
 
 Bot Python untuk memantau kuota publik `https://bromotenggersemeru.id/` dan mengirim notifikasi Telegram saat kuota tersedia.
+
+**Hanya pemantauan dan notifikasi.** Bot tidak melakukan pemesanan tiket.
 
 ## Yang dipantau
 
@@ -21,6 +23,8 @@ Polling dibuat wajar; default interval loop 300 detik dan minimum 60 detik.
 
 ## Konfigurasi Telegram
 
+Jalankan perintah dari folder repositori. Jangan simpan token bot atau ID chat di kode dan contoh konfigurasi publik.
+
 ```bash
 export TELEGRAM_BOT_TOKEN="token-dari-BotFather"
 export TELEGRAM_CHAT_ID="chat-id-tujuan"
@@ -29,7 +33,7 @@ export TELEGRAM_CHAT_ID="chat-id-tujuan"
 Untuk mencari `chat_id`, kirim pesan dulu ke bot Telegram lalu jalankan:
 
 ```bash
-python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --get-chat-ids
+python3 ./tnbts_restock_bot.py --get-chat-ids
 ```
 
 ## Contoh pemakaian
@@ -37,13 +41,13 @@ python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --get-chat-ids
 Cek sekali tanpa mengirim Telegram:
 
 ```bash
-python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --site bromo --month 2026-05 --dry-run
+python3 ./tnbts_restock_bot.py --site bromo --month 2026-05 --dry-run
 ```
 
 Monitor Bromo Mei 2026 setiap 5 menit:
 
 ```bash
-python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --site bromo --month 2026-05 --loop --interval 300
+python3 ./tnbts_restock_bot.py --site bromo --month 2026-05 --loop --interval 300
 ```
 
 ## Menu Telegram `/start`
@@ -51,7 +55,7 @@ python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --site bromo --month
 Jalankan mode menu:
 
 ```bash
-TELEGRAM_CHAT_ID=534089460 python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --telegram-menu --menu-month 2026-05
+python3 ./tnbts_restock_bot.py --telegram-menu --menu-month 2026-05
 ```
 
 Mode di atas hanya memproses chat `TELEGRAM_CHAT_ID`.
@@ -59,7 +63,7 @@ Mode di atas hanya memproses chat `TELEGRAM_CHAT_ID`.
 Jika menu `/start` ingin bisa dipakai semua orang:
 
 ```bash
-python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --telegram-menu --public-menu --menu-month 2026-05
+python3 ./tnbts_restock_bot.py --telegram-menu --public-menu --menu-month 2026-05
 ```
 
 Lalu buka Telegram dan kirim `/start` ke bot. Bot akan menampilkan tombol:
@@ -73,13 +77,13 @@ Saat tombol dipilih, bot mengirim ringkasan kuota untuk periode `--menu-month`.
 Monitor Semeru dan Ranu Regulo:
 
 ```bash
-python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --site semeru --site ranu-regulo --month 2026-05 --loop
+python3 ./tnbts_restock_bot.py --site semeru --site ranu-regulo --month 2026-05 --loop
 ```
 
 Monitor Semeru Mei dan Juni 2026:
 
 ```bash
-TELEGRAM_CHAT_ID=534089460 python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --site semeru --month 2026-05 --month 2026-06 --loop --interval 300 --quiet
+python3 ./tnbts_restock_bot.py --site semeru --month 2026-05 --month 2026-06 --loop --interval 300 --quiet
 ```
 
 Bot menyimpan state kecil di `state.json` supaya hanya mengirim notifikasi saat kuota berubah dari tidak tersedia ke tersedia. File ini hanya berisi tanggal dan angka kuota terakhir, bukan cache HTML besar.
@@ -87,19 +91,19 @@ Bot menyimpan state kecil di `state.json` supaya hanya mengirim notifikasi saat 
 Monitor tanggal tertentu saja:
 
 ```bash
-python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --site semeru --month 2026-05 --date-contains "10 Mei 2026" --loop
+python3 ./tnbts_restock_bot.py --site semeru --month 2026-05 --date-contains "10 Mei 2026" --loop
 ```
 
 Alert hanya jika kuota minimal 2:
 
 ```bash
-python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --site semeru --month 2026-05 --threshold 2 --loop
+python3 ./tnbts_restock_bot.py --site semeru --month 2026-05 --threshold 2 --loop
 ```
 
 ## Menjalankan di VPS/server
 
-Gunakan `systemd`, `screen`, `tmux`, atau cron. Contoh cron setiap 5 menit:
+Gunakan `systemd`, `screen`, `tmux`, atau cron. Untuk cron, ganti `/path/ke/repositori` dengan lokasi repositorimu dan simpan pengaturan Telegram dalam berkas privat:
 
 ```cron
-*/5 * * * * TELEGRAM_BOT_TOKEN=xxx TELEGRAM_CHAT_ID=yyy python3 /home/ubuntu/tnbts-restock-bot/tnbts_restock_bot.py --site bromo --month 2026-05 >> /home/ubuntu/tnbts-restock-bot/bot.log 2>&1
+*/5 * * * * cd /path/ke/repositori && . /path/ke/telegram.env && python3 ./tnbts_restock_bot.py --site bromo --month 2026-05 >> ./bot.log 2>&1
 ```
